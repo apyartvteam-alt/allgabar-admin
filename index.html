@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Allgabar TV Admin</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="login" class="login">
+  <form id="loginForm" class="card">
+    <img src="logo.png" alt="" width="96" height="96">
+    <h1>Allgabar TV Admin</h1>
+    <label>Email<input id="email" type="email" autocomplete="username" required></label>
+    <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+    <button class="gold">ဝင်မယ်</button>
+    <p id="loginError" class="error" role="alert"></p>
+  </form>
+</main>
+
+<div id="app" class="app" hidden>
+  <nav>
+    <div class="brand"><img src="logo.png" alt="" width="44" height="44"><b>Allgabar TV</b></div>
+    <button data-page="home" class="on">ပင်မစာမျက်နှာ</button>
+    <button data-page="push">Notification ပို့ရန်</button>
+    <button data-page="domains">Domain ခွင့်ပြုရန်</button>
+    <button data-page="banners">App ကြော်ငြာ</button>
+    <button data-page="update">App အပ်ဒိတ်</button>
+    <button data-page="settings">GitHub token</button>
+    <div class="who"><span id="who"></span><button id="logout">ထွက်မယ်</button></div>
+  </nav>
+
+  <main>
+    <section id="p-home">
+      <h1>ပင်မစာမျက်နှာ</h1>
+      <div class="tiles" id="tiles"></div>
+      <button id="reload" class="plain">Data ပြန်ဖတ်မယ်</button>
+    </section>
+
+    <section id="p-push" hidden>
+      <h1>Notification ပို့ရန်</h1>
+      <form id="pushForm" class="card">
+        <label>ခေါင်းစဉ်<input id="pushTitle" maxlength="100" required placeholder="ဗီဒီယိုအသစ် တင်ပြီးပါပြီ"></label>
+        <label>စာသား<textarea id="pushBody" maxlength="500" rows="4" placeholder="အခုပဲ ဝင်ကြည့်လိုက်ပါ"></textarea></label>
+        <button class="gold">အားလုံးဆီ ပို့မယ်</button>
+        <p id="pushState" class="note" role="status"></p>
+      </form>
+    </section>
+
+    <section id="p-domains" hidden>
+      <h1>Domain ခွင့်ပြုရန်</h1>
+      <form id="domainForm" class="card">
+        <label>Domain အသစ် (တစ်ကြောင်းတစ်ခု)<textarea id="domainText" rows="5" placeholder="example.com" spellcheck="false"></textarea></label>
+        <div class="row">
+          <button class="gold" value="ads">ကြော်ငြာ (အပြင် browser မှာဖွင့်)</button>
+          <button class="blue" value="sites">Site / download (app ထဲမှာဖွင့်)</button>
+        </div>
+      </form>
+      <div class="two">
+        <div class="card"><h2>ခွင့်ပြုထားတဲ့ ကြော်ငြာ <span id="adsCount"></span></h2><ul id="ads"></ul></div>
+        <div class="card"><h2>App ထဲဖွင့်မယ့် site <span id="sitesCount"></span></h2><ul id="sites"></ul></div>
+      </div>
+    </section>
+
+    <section id="p-banners" hidden>
+      <h1>App ကြော်ငြာ (320×50)</h1>
+      <div class="two" id="banners"></div>
+    </section>
+
+    <section id="p-update" hidden>
+      <h1>App အပ်ဒိတ် အသိပေးရန်</h1>
+      <div class="two">
+        <form id="updateForm" class="card">
+          <p id="updateState" class="state"></p>
+          <label>ခေါင်းစဉ်<input id="upTitle" required placeholder="App version အသစ် ထွက်ပါပြီ"></label>
+          <label>စာသား<textarea id="upText" rows="4" placeholder="ဘာတွေ ပိုကောင်းလာလဲ ရေးပါ"></textarea></label>
+          <label>App အသစ် link<input id="upLink" type="url" required placeholder="https://..."></label>
+          <label>Version အသစ် နံပါတ်<input id="upVersion" type="number" min="0" step="1" required></label>
+          <p class="note">ဒီနံပါတ်ရှိပြီးသူကို မပြပါ။ 0 ထားရင် အားလုံးကို ဝင်တိုင်း ပြပါမယ်။ <button type="button" id="findVersion" class="link">နောက်ဆုံး APK နံပါတ် ရှာမယ်</button></p>
+          <button class="gold">သိမ်းပြီး User တွေကို ပြမယ်</button>
+          <div class="row"><button type="button" id="upToggle" class="plain"></button><button type="button" id="upDelete" class="red">ဖျက်မယ်</button></div>
+        </form>
+        <div class="card preview"><h2>User မြင်ရမယ့်ပုံစံ</h2>
+          <div class="phone"><img src="logo.png" alt="" width="84" height="84"><small>VERSION အသစ်</small><b id="pvTitle"></b><p id="pvText"></p><span class="fake">အပ်ဒိတ် မြှင့်မယ်</span><i>နောက်မှ လုပ်မယ်</i></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="p-settings" hidden>
+      <h1>GitHub token</h1>
+      <form id="tokenForm" class="card">
+        <p id="tokenState" class="state"></p>
+        <label>Token အသစ်<input id="token" type="password" autocomplete="off" placeholder="github_pat_..." required></label>
+        <label class="check"><input id="remember" type="checkbox"> ဒီကွန်ပျူတာမှာ မှတ်ထားမယ် (ကိုယ်ပိုင်ကွန်ပျူတာမှသာ)</label>
+        <button class="gold">သိမ်းမယ်</button>
+        <button type="button" id="tokenClear" class="red">Token ဖျက်မယ်</button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<dialog id="ask"><h2 id="askTitle"></h2><p id="askText"></p><div class="row"><button id="askNo" class="plain">မလုပ်တော့ပါ</button><button id="askYes" class="gold"></button></div></dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
